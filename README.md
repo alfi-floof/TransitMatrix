@@ -1,64 +1,169 @@
 # TransitMatrix
 
-### If you have Questions or Ideas contact Fluffy_Nardoragon@mail.de or [TransitMatrix/issues](https://github.com/alfi-floof/TransitMatrix/issues)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/75806ce8-7b41-4d71-af4d-e9810af08edb" alt="TransitMatrix Preview" width="500">
+</p>
 
-TransitMatrix is a real-time public transit departure board built for 64x64 RGB LED matrices powered by a Raspberry Pi. It fetches live departure times, service disruptions, and delays from the HVV GeoFox API and displays them on a 64x64 LED matrix or a PC desktop preview window (Tkinter).
+<p align="center">
+  <strong>A real-time public transit departure board for 64×64 RGB LED matrices.</strong>
+  <br>
+  Powered by Raspberry Pi and live transit data from HVV and Deutsche Bahn.
+</p>
 
-HVV remains the primary source for departure details, urban transit, and service announcements. The DB OpenBoards API enriches long-distance train categories lacking a train number (e.g., `ICE` → `ICE 123`) and supplements rail departures not returned by HVV. This requires a configured DB station EVA number (`DB_STATION_EVA`) and DB API credentials.
+<p align="center">
+  <a href="https://github.com/alfi-floof/TransitMatrix/issues">Report a Bug</a>
+  ·
+  <a href="https://github.com/alfi-floof/TransitMatrix/issues">Request a Feature</a>
+  ·
+  <a href="mailto:Fluffy_Nardoragon@mail.de">Contact</a>
+</p>
 
-<img width="500" alt="Example" src="https://github.com/user-attachments/assets/75806ce8-7b41-4d71-af4d-e9810af08edb" />
+---
+
+## Overview
+
+**TransitMatrix** is a real-time public transit departure board designed for 64×64 RGB LED matrices powered by a Raspberry Pi.
+
+It retrieves live departure times, delays, and service disruptions and displays them on a physical LED matrix or in a desktop preview window using Tkinter.
+
+### Data Sources
+
+TransitMatrix combines two data sources:
+
+- **HVV GeoFox API** – Primary source for departure information, urban transit, and service announcements.
+- **DB OpenBoards API** – Supplements HVV data with additional railway departures and enriches long-distance train categories that lack train numbers (e.g. `ICE` → `ICE 123`).
+
+DB integration is optional and requires a configured DB station EVA number (`DB_STATION_EVA`) and API credentials.
+
+---
 
 ## Features
 
-* **Live Departures & Service Disruptions (`getAnnouncements`):**
-  * Fetches real-time departures and active HVV announcements for configured (`MONITORED_LINES`) and automatically detected lines.
-  * Lines with active disruptions are marked with a red `!` next to the destination.
-  * When disruptions are active, the bottom row displays a scrolling red announcement ticker (including a page indicator like `1/2` when multiple announcements are active), adjusting the visible departures from 4 to 3.
-* **Dynamic Time, Delay & Status Display:**
-  * **On-time departures:** Alternates every 2 seconds between the scheduled departure time (`HH:MM`) and remaining minutes (`X'`).
-  * **Delayed departures:** Cycles through the scheduled time (`HH:MM`), delay offset (`+X'` in red or `-X'` in green), estimated departure time in red, and live minutes remaining.
-  * **Imminent & Cancelled:** Displays a blinking `NOW` when a vehicle is departing immediately, or alternates between `FÄLLT` and `AUS` in red for cancelled services.
-* **Visual Indicators & Animations:**
-  * Color-coded transit lines (`S-Bahn`, `U-Bahn`, `AKN`, `Regional`, `SEV`, `FlixTrain`, etc.).
-  * Custom pixel-art ring icons for `RING S41` and `RING S42`.
-  * Smooth horizontal scrolling for long destination names and line identifiers.
-  * Multi-station header support when departures come from more than one station name.
-  * Bottom-row reload progress bar indicating time until the next data update (green during normal operation, red on API, network, or configuration errors).
-* **Automatic Day/Night Brightness:** Automatically adjusts LED matrix brightness based on `NIGHT_START` and `NIGHT_END` in `config.py`.
-* **Dual Display Modes:** Supports both hardware LED output (`LED` mode via `rgbmatrix`) and a borderless desktop preview window (`WINDOW` mode via `tkinter`).
+###  Live Departures & Service Disruptions
 
-## Required Hardware
+- Retrieves real-time departures and active HVV announcements for configured (`MONITORED_LINES`) and automatically detected lines.
+- Marks affected lines with a red `!` next to their destination.
+- Displays active disruption announcements in a scrolling red ticker.
+- Supports multiple announcements with page indicators (e.g. `1/2`).
+- Automatically adjusts the departure display from four to three visible rows when the announcement ticker is active.
 
-* Raspberry Pi (tested on a Pi 4 4GB)
-* A 64x64 RGB LED Matrix compatible with the RPi (e.g., [SEENGREAT RGB Matrix P3.0 64x64](https://seengreat.com/wiki/74/rgb-matrix-p3-0-64x64))
-  * You can use an Adafruit RGB Matrix Bonnet/HAT or wire the display straight to the GPIO pins of your Pi. **Using a different display or connection method requires adjusting the matrix options in `TransitMatrix.py` (see Step 6).**
-* 5V 3A+ power supply (check your panel's specifications)
+###  Dynamic Time, Delay & Status Display
 
-## Required APIs
+Departure information dynamically alternates to provide detailed status information:
 
-* [HVV GeoFox API](https://www.hvv.de/de/fahrplaene/abruf-fahrplaninfos/datenabruf) – Request API access from the HVV API Team at `api@hochbahn.de`.
-* [DB OpenBoards API](https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards) – Requires a Deutsche Bahn developer account and subscription to OpenBoards.
+| Status | Display |
+|---|---|
+| On time | Alternates between scheduled time (`HH:MM`) and remaining minutes (`X'`). |
+| Delayed | Cycles through scheduled time, delay offset, estimated departure time, and remaining minutes. |
+| Delay offset | Red `+X'` for delays and green `-X'` for early departures. |
+| Imminent | Blinking `NOW` indicator. |
+| Cancelled | Alternates between `FÄLLT` and `AUS` in red. |
 
-## Quick Start & Installation
+Additional display optimizations:
+
+- Pixel-accurate right alignment of departure times.
+- Adaptive spacing based on the currently displayed time.
+- Maximized space for longer transit line names.
+
+### 🎨 Visual Indicators & Animations
+
+- Color-coded transit lines, including S-Bahn, U-Bahn, AKN, Regional, SEV, and FlixTrain.
+- Two-color `RS` line identifiers:
+  - `R` in U-Bahn blue.
+  - `S` in Regional red.
+- Custom pixel-art ring icons for `RING S41` and `RING S42`.
+- Smooth horizontal scrolling for long destinations and line identifiers.
+- Multi-station header support when departures originate from different station names.
+- Bottom-row reload progress bar:
+  - Green during normal operation.
+  - Red when API, network, or configuration errors occur.
+
+###  Automatic Day/Night Brightness
+
+Automatically adjusts LED matrix brightness according to the configured `NIGHT_START` and `NIGHT_END` values in `config.py`.
+
+###  Dual Display Modes
+
+Choose between two display modes:
+
+| Mode | Description |
+|---|---|
+| `LED` | Physical RGB LED matrix output using `rgbmatrix`. |
+| `WINDOW` | Borderless desktop preview window using Tkinter. |
+
+**Windows logging support:**
+
+- Opens a separate console window titled `TransitMatrix - Logs` in `WINDOW` mode.
+- Displays debug output and errors without interfering with the departure board.
+- Normal debug messages are displayed when `DEBUG` is enabled or the log console is active.
+- Actual errors are always printed.
+- Logging in LED mode and on non-Windows systems remains unchanged.
+
+---
+
+## Requirements
+
+### Hardware
+
+- Raspberry Pi (tested with Raspberry Pi 4, 4 GB).
+- 64×64 RGB LED matrix compatible with Raspberry Pi.
+
+  Example: [SEENGREAT RGB Matrix P3.0 64×64](https://seengreat.com/wiki/74/rgb-matrix-p3-0-64x64)
+
+- 5V 3A+ power supply (check your panel's specifications).
+- Adafruit RGB Matrix Bonnet/HAT or direct GPIO connection.
+
+> **Note:** Different displays or connection methods may require adjustments to the matrix configuration in `TransitMatrix.py`. See [Step 6: LED Matrix Configuration](#6-led-matrix-configuration).
+
+### APIs
+
+| API | Purpose | Requirements |
+|---|---|---|
+| [HVV GeoFox API](https://www.hvv.de/de/fahrplaene/abruf-fahrplaninfos/datenabruf) | Primary departure data and service announcements. | API access from `api@hochbahn.de`. |
+| [DB OpenBoards API](https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards) | Additional railway departures and train number enrichment. | Deutsche Bahn developer account and OpenBoards subscription. |
+
+---
+
+## Installation
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/alfi-floof/TransitMatrix.git
 cd TransitMatrix
 ```
 
-### 2. Install Python Dependencies
+### 2. Install Dependencies
+
 ```bash
 python -m pip install -r requirements.txt
 ```
-*(Note: For `LED` mode on Raspberry Pi, ensure the [`rpi-rgb-led-matrix`](https://github.com/hzeller/rpi-rgb-led-matrix) Python bindings are installed. For `WINDOW` mode, `tkinter` must be available in your Python installation.)*
 
-### 3. Rename `credentials.py.example` to `credentials.py`
-* **Linux/macOS:** `mv credentials.py.example credentials.py`
-* **Windows CMD:** `ren credentials.py.example credentials.py`
-* **Windows PowerShell:** `Rename-Item credentials.py.example credentials.py`
+> **Note:** For `LED` mode on Raspberry Pi, make sure the [rpi-rgb-led-matrix](https://github.com/hzeller/rpi-rgb-led-matrix) Python bindings are installed. For `WINDOW` mode, Tkinter must be available in your Python installation.
 
-### 4. Add Credentials to `credentials.py`
+### 3. Create the Credentials File
+
+Rename `credentials.py.example` to `credentials.py`.
+
+**Linux / macOS**
+```bash
+mv credentials.py.example credentials.py
+```
+
+**Windows CMD**
+```cmd
+ren credentials.py.example credentials.py
+```
+
+**Windows PowerShell**
+```powershell
+Rename-Item credentials.py.example credentials.py
+```
+
+### 4. Configure API Credentials
+
+Open `credentials.py` and enter your API credentials:
+
 ```python
 # HVV GeoFox API
 HVV_API_USER = ""
@@ -69,21 +174,56 @@ DB_OPENBOARDS_CLIENT_ID = ""
 DB_OPENBOARDS_API_KEY = ""
 ```
 
-### 5. Configure Station & Settings in `config.py`
-Adjust `config.py` to match your station, display mode, and preferences:
+### 5. Configure TransitMatrix
 
-* **HVV Station:** Set `STATION_ID` and/or `STATION_NAME` for HVV departure queries.
-* **Display Mode:** Set `DISPLAY_MODE = "LED"` for the Raspberry Pi matrix or `DISPLAY_MODE = "WINDOW"` for the desktop preview window.
-* **DB Station EVA Number(s):** Set `DB_STATION_EVA` in `config.py` to one EVA number as a string, or to a list when the station has multiple EVAs:
-  ```python
-  DB_STATION_EVA = "8002549"
-  # DB_STATION_EVA = ["8002549", "8002550"]
-  ```
-  *OpenBoards accepts EVA numbers rather than searching by station name. Configure only EVAs belonging to the same station; when several are configured, TransitMatrix queries each EVA separately and merges the results, avoiding OpenBoards' multi-EVA request restriction.*
-* **Announcements, Intervals & Brightness:** Configure `MONITORED_LINES`, `DATA_UPDATE`, `DB_CACHE_TIME`, and `DAY_BRIGHTNESS` / `NIGHT_BRIGHTNESS`.
+Open `config.py` and adjust the following settings.
 
-### 6. Setup the LED Matrix
-Depending on your LED matrix, you may need to adjust these settings in `TransitMatrix.py` (`init_led()`). Keep in mind the layout is designed for 64x64 matrix displays—if you use a different resolution, adjust `WIDTH` and `HEIGHT` in `config.py` as well as the drawing layout:
+**HVV Station**
+
+Configure `STATION_ID` and/or `STATION_NAME` for HVV departure queries.
+
+**Display Mode**
+
+```python
+DISPLAY_MODE = "LED"     # Raspberry Pi LED matrix
+# DISPLAY_MODE = "WINDOW"  # Desktop preview
+```
+
+**DB Station EVA Number(s)**
+
+Configure `DB_STATION_EVA` with one EVA number or a list of EVA numbers:
+
+```python
+DB_STATION_EVA = "8002549"
+
+# Multiple EVAs for the same station:
+# DB_STATION_EVA = ["8002549", "8002550"]
+```
+
+> OpenBoards uses EVA numbers rather than station names. Only configure EVAs belonging to the same station. When multiple EVAs are configured, TransitMatrix queries each one separately and merges the results, avoiding OpenBoards' multi-EVA request restriction.
+
+**Additional Settings**
+
+Adjust the following values according to your preferences:
+
+| Setting | Purpose |
+|---|---|
+| `MONITORED_LINES` | Lines monitored for service announcements. |
+| `DATA_UPDATE` | Departure data update interval. |
+| `DB_CACHE_TIME` | DB data cache duration. |
+| `DAY_BRIGHTNESS` | LED brightness during the day. |
+| `NIGHT_BRIGHTNESS` | LED brightness during the night. |
+| `NIGHT_START` / `NIGHT_END` | Night brightness schedule. |
+| `DEBUG` | Enables detailed debug logging. |
+
+In Windows `WINDOW` mode, debug output is also displayed in the separate `TransitMatrix - Logs` console window.
+
+### 6. LED Matrix Configuration
+
+Depending on your LED matrix and connection method, you may need to adjust the settings in `TransitMatrix.py`, inside `init_led()`.
+
+Example configuration:
+
 ```python
 options.rows = 64
 options.cols = 64
@@ -94,19 +234,35 @@ options.hardware_mapping = "regular"
 options.gpio_slowdown = 3
 ```
 
-### 7. Launch TransitMatrix
-Make sure you have adjusted `config.py` to your liking, then start the application. Keep in mind that `LED` mode requires root access (`sudo`) for GPIO access:
+> **Important:** The display layout is designed for 64×64 matrices. Using a different resolution also requires adjusting `WIDTH` and `HEIGHT` in `config.py`, as well as the drawing layout.
 
-* **Desktop Preview (`WINDOW` mode):**
-  ```bash
-  python TransitMatrix.py
-  ```
-* **Raspberry Pi LED Matrix (`LED` mode):**
-  ```bash
-  sudo python TransitMatrix.py
-  ```
+### 7. Launch TransitMatrix
+
+Once configuration is complete, start the application.
+
+**Desktop Preview (`WINDOW` mode)**
+
+```bash
+python TransitMatrix.py
+```
+
+On Windows, a second console window titled `TransitMatrix - Logs` opens for logging and debug output.
+
+**Raspberry Pi LED Matrix (`LED` mode)**
+
+```bash
+sudo python TransitMatrix.py
+```
+
+> **Note:** LED mode requires root privileges (`sudo`) for GPIO access.
+
+---
 
 ## Questions, Feedback & Issues
-Have a feature idea, feedback, or found a bug?
-* Open an Issue: [TransitMatrix/issues](https://github.com/alfi-floof/TransitMatrix/issues)
-* Send an E-Mail: Fluffy_Nardoragon@mail.de
+
+Have a feature idea, found a bug, or need help setting things up?
+
+- **Issues & Feature Requests:** [GitHub Issues](https://github.com/alfi-floof/TransitMatrix/issues)
+- **E-Mail:** [Fluffy_Nardoragon@mail.de](mailto:Fluffy_Nardoragon@mail.de)
+
+Contributions, suggestions, and feedback are welcome!
