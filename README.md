@@ -7,7 +7,7 @@
 <p align="center">
   <strong>A real-time public transit departure board for 64×64 RGB LED matrices.</strong>
   <br>
-  Powered by Raspberry Pi and live transit data from HVV and Deutsche Bahn.
+  Powered by Raspberry Pi and live transit data from HVV GeoFox API and Deutsche Bahn OpenBoards API.
 </p>
 
 <p align="center">
