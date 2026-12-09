@@ -65,7 +65,7 @@ Additional display optimizations:
 - Adaptive spacing based on the currently displayed time.
 - Maximized space for longer transit line names.
 
-### 🎨 Visual Indicators & Animations
+### Visual Indicators & Animations
 
 - Color-coded transit lines, including S-Bahn, U-Bahn, AKN, Regional, SEV, and FlixTrain.
 - Two-color `RS` line identifiers:
